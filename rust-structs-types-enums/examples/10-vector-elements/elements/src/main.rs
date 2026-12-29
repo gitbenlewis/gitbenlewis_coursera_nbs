@@ -1,12 +1,22 @@
+fn add_both_ends(v: &mut Vec<i32>, value: i32) {
+    v.insert(0, value);
+    v.push(value);
+}
+
+fn append_vectors(v1: &mut Vec<i32>, v2: &mut Vec<i32>) {
+    // append adds the given vector to the vector, requires the vector to be mutable
+    v1.append(v2);
+}
+
 fn main() {
     let mut v = vec![1, 2, 3];
     v.push(4);
-    //println!("{:?}", v); // Output: [1, 2, 3, 4]
+    println!("{:?}", v); // Output: [1, 2, 3, 4]
 
     // extend adds each element of the given slice to the vector
     let more_numbers = vec![5, 6];
     v.extend(more_numbers);
-    //println!("{:?}", v);
+    println!("{:?}", v);
 
     // append adds the given vector to the vector, requires the vector to be mutable
     let mut other_numbers = vec![7, 8];
@@ -16,4 +26,15 @@ fn main() {
     // insert items at a given index
     v.insert(0, 0);
     println!("{:?}", v); // Output: [0, 1, 2, 3, 4, 5, 6, 7, 8] 
+
+    add_both_ends(&mut v, 99);
+    println!("{:?}", v);
+
+
+    let mut new_numbers = vec![100, 101, 102];
+
+    append_vectors(&mut v, &mut new_numbers);
+
+    println!("Updated vector: {:?}", v);
+    println!("Source vector: {:?}", new_numbers);
 }
