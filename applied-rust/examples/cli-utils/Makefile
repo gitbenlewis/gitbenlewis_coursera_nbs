@@ -19,6 +19,21 @@ doc: ## Generate HTML documentation
 doc-open: ## Generate and open HTML documentation
 	cargo doc --no-deps --open
 
+doctest: ## Run all documentation tests
+	cargo test --doc
+
+doctest-config: ## Run configuration documentation tests
+	cargo test --doc config
+
+doctest-ignored: ## Run ignored documentation tests
+	cargo test --doc -- --ignored
+
+doctest-all: ## Run all documentation tests including ignored
+	cargo test --doc -- --include-ignored
+
+doctest-serial: ## Run documentation tests sequentially
+	cargo test --doc -- --test-threads=1
+
 lint: ## Lint the project using cargo
 	@rustup component add clippy 2> /dev/null
 	cargo clippy

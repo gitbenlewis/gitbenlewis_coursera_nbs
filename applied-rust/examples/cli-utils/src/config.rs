@@ -12,6 +12,38 @@ pub enum LogLevel {
     Warn,
     Error,
 }
+/// Selects where log messages go.
+///
+/// # Examples
+///
+/// ```
+/// use cli_utils::config::{Logging, LogOutput};
+///
+/// let mut config = Logging::default();
+///
+/// config.destination = LogOutput::File(
+///     String::from("analysis.log")
+/// );
+///
+/// match &config.destination {
+///     LogOutput::File(path) => {
+///         assert_eq!(path, "analysis.log");
+///     }
+///     _ => panic!("Expected a file destination"),
+/// }
+///
+/// assert!(!config.enabled);
+/// ```
+///
+/// # Default destination
+///
+/// ```ignore
+/// use cli_utils::config::{Logging, LogOutput};
+///
+/// let config = Logging::default();
+///
+/// assert_eq!(config.destination, LogOutput::Stdout);
+/// ```
 #[derive(Debug, PartialEq)]
 pub enum LogOutput {
     Stdout,
@@ -31,6 +63,23 @@ pub enum LogOutput {
 /// use cli_utils::config::{Logging, LogLevel, LogOutput};
 /// let config = Logging{ enabled: true, level: LogLevel::Info, destination: LogOutput::Stdout };
 /// ```
+///
+/// Configuring logging to write to a file.
+///
+/// ```
+/// use cli_utils::config::{Logging, LogOutput};
+///
+/// let mut config = Logging::default();
+///
+/// config.destination = LogOutput::File(
+///     String::from("analysis.log")
+/// );
+///
+/// assert_eq!(
+///     config.destination,
+///     LogOutput::File(String::from("analysis.log"))
+/// );
+/// ``
 pub struct Logging {
     pub enabled: bool,
     pub level: LogLevel,
@@ -59,6 +108,16 @@ impl Logging {
     }
 }
 
+/// Implements the Default trait for the Logging struct, allowing it to be created with default values.
+/// 
+/// # Examples:
+/// ```
+/// use cli_utils::config::{Logging, LogLevel, LogOutput};
+/// let config = Logging::default();
+/// assert_eq!(config.enabled, false);
+/// assert_eq!(config.level, LogLevel::Info);
+/// assert_eq!(config.destination, LogOutput::Stdout);
+/// ``` 
 impl Default for Logging {
     fn default() -> Self {
         Self::new()
