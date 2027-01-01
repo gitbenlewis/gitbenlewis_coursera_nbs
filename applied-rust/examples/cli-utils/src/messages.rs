@@ -1,5 +1,7 @@
 //! Format messages for terminal output.
 
+use crate::config::LogLevel;
+
 /// Returns an error message formatted in red.
 ///
 /// # Examples
@@ -64,4 +66,102 @@ pub fn debug(text: &str) -> String {
 /// ```
 pub fn success(text: &str) -> String {
     crate::colors::green(&format!("SUCCESS: {text}"))
+}
+
+/// A message whose severity can change while its text stays nonblank.
+///
+/// # Examples
+///
+/// ```
+/// use cli_utils::config::LogLevel;
+/// use cli_utils::messages::Message;
+///
+/// let mut msg = Message::new(
+///     LogLevel::Info,
+///     "Low disk space"
+/// ).unwrap();
+///
+/// assert_eq!(msg.text(), "Low disk space");
+///
+/// assert_eq!(
+///     msg.render(),
+///     "\x1b[32mINFO: Low disk space\x1b[0m"
+/// );
+///
+/// msg.level = LogLevel::Warn;
+///
+/// assert_eq!(
+///     msg.render(),
+///     "\x1b[1mWARNING: Low disk space\x1b[0m"
+/// );
+///
+/// assert!(Message::new(LogLevel::Info, "   ").is_err());
+/// ```
+///
+/// # Field visibility
+///
+/// The message text cannot be changed directly by external callers.
+///
+/// ```compile_fail
+/// use cli_utils::config::LogLevel;
+/// use cli_utils::messages::Message;
+///
+/// let mut msg = Message::new(
+///     LogLevel::Info,
+///     "Ready"
+/// ).unwrap();
+///
+/// msg.text = String::new();
+/// ```
+pub struct Message {
+    /// The severity used when rendering the message.
+    pub level: LogLevel,
+
+    text: String,
+}
+
+impl Message {
+    /// Creates a message.
+    ///
+    /// Returns an error for empty or whitespace-only text.
+    pub fn new(
+        level: LogLevel,
+        text: &str,
+    ) -> Result<Self, &'static str> {
+        if text.trim().is_empty() {
+            return Err("message cannot be blank");
+        }
+
+        Ok(Self {
+            level,
+            text: text.to_owned(),
+        })
+    }
+
+    /// Borrows the original text.
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+
+    /// Formats the message using its current severity.
+    pub fn render(&self) -> String {
+        match self.level {
+            LogLevel::Debug => debug(&self.text),
+            LogLevel::Info => info(&self.text),
+            LogLevel::Warn => warning(&self.text),
+            LogLevel::Error => error(&self.text),
+        }
+    }
+
+    pub fn set_text(
+        &mut self,
+        text: &str,
+    ) -> Result<(), &'static str> {
+        // Your implementation
+        if text.trim().is_empty() {
+            return Err("message cannot be blank");
+        }
+        self.text = text.to_owned();
+        Ok(())
+    }
 }
