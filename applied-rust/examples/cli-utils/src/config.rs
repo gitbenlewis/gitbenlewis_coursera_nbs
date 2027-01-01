@@ -79,7 +79,8 @@ pub enum LogOutput {
 ///     config.destination,
 ///     LogOutput::File(String::from("analysis.log"))
 /// );
-/// ``
+/// ```
+
 pub struct Logging {
     pub enabled: bool,
     pub level: LogLevel,
